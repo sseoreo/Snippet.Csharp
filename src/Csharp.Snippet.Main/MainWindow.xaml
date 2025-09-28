@@ -1,0 +1,192 @@
+<Window x:Class="Csharp.Snippet.Main.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="C# Snippet Collection" Height="800" Width="1200"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <!-- 헤더 -->
+        <Border Grid.Row="0" Background="#FF2196F3" Padding="20">
+            <TextBlock Text="C# Snippet Collection - .NET Framework 4.8 WPF" 
+                       FontSize="24" FontWeight="Bold" 
+                       Foreground="White" HorizontalAlignment="Center"/>
+        </Border>
+        
+        <!-- 메인 컨텐츠 -->
+        <TabControl Grid.Row="1" Margin="10">
+            <!-- CSV 탭 -->
+            <TabItem Header="CSV Operations">
+                <ScrollViewer>
+                    <StackPanel Margin="20">
+                        <GroupBox Header="CSV 파일 읽기/쓰기 (동기식/비동기식)">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel Grid.Column="0" Margin="10">
+                                        <Label Content="CSV 파일 경로:"/>
+                                        <TextBox x:Name="CsvFilePath" Text="sample.csv"/>
+                                        <Button Content="CSV 파일 읽기 (동기)" Click="ReadCsvSync_Click"/>
+                                        <Button Content="CSV 파일 읽기 (비동기)" Click="ReadCsvAsync_Click"/>
+                                        <Button Content="CSV 파일 쓰기 (동기)" Click="WriteCsvSync_Click"/>
+                                        <Button Content="CSV 파일 쓰기 (비동기)" Click="WriteCsvAsync_Click"/>
+                                    </StackPanel>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="10">
+                                        <Label Content="CSV 데이터 미리보기:"/>
+                                        <TextBox x:Name="CsvPreview" Height="200" 
+                                                 TextWrapping="Wrap" AcceptsReturn="True" 
+                                                 IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            
+            <!-- 데이터 시각화 탭 -->
+            <TabItem Header="Data Visualization">
+                <ScrollViewer>
+                    <StackPanel Margin="20">
+                        <GroupBox Header="차트 생성 (Line, Scatter, Bar, Box Plot)">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel Grid.Column="0" Margin="10">
+                                        <Button Content="라인 차트 생성" Click="CreateLineChart_Click"/>
+                                        <Button Content="스캐터 차트 생성" Click="CreateScatterChart_Click"/>
+                                        <Button Content="바 차트 생성" Click="CreateBarChart_Click"/>
+                                        <Button Content="박스 플롯 생성" Click="CreateBoxPlot_Click"/>
+                                    </StackPanel>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="10">
+                                        <Label Content="차트 정보:"/>
+                                        <TextBox x:Name="ChartInfo" Height="200" 
+                                                 TextWrapping="Wrap" AcceptsReturn="True" 
+                                                 IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            
+            <!-- Redis 탭 -->
+            <TabItem Header="Redis Operations">
+                <ScrollViewer>
+                    <StackPanel Margin="20">
+                        <GroupBox Header="Redis 데이터 관리">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel Grid.Column="0" Margin="10">
+                                        <Label Content="Redis 키:"/>
+                                        <TextBox x:Name="RedisKey" Text="test_key"/>
+                                        <Label Content="Redis 값:"/>
+                                        <TextBox x:Name="RedisValue" Text="test_value"/>
+                                        <Button Content="값 설정" Click="RedisSet_Click"/>
+                                        <Button Content="값 가져오기" Click="RedisGet_Click"/>
+                                        <Button Content="연결 테스트" Click="RedisTest_Click"/>
+                                    </StackPanel>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="10">
+                                        <Label Content="Redis 결과:"/>
+                                        <TextBox x:Name="RedisResult" Height="200" 
+                                                 TextWrapping="Wrap" AcceptsReturn="True" 
+                                                 IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            
+            <!-- SQLite 탭 -->
+            <TabItem Header="SQLite Operations">
+                <ScrollViewer>
+                    <StackPanel Margin="20">
+                        <GroupBox Header="SQLite 데이터베이스 관리">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel Grid.Column="0" Margin="10">
+                                        <Button Content="사용자 추가" Click="SqliteAddUser_Click"/>
+                                        <Button Content="모든 사용자 조회" Click="SqliteGetUsers_Click"/>
+                                        <Button Content="제품 추가" Click="SqliteAddProduct_Click"/>
+                                        <Button Content="모든 제품 조회" Click="SqliteGetProducts_Click"/>
+                                        <Button Content="주문 정보 조회" Click="SqliteGetOrders_Click"/>
+                                        <Button Content="연결 테스트" Click="SqliteTest_Click"/>
+                                    </StackPanel>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="10">
+                                        <Label Content="SQLite 결과:"/>
+                                        <TextBox x:Name="SqliteResult" Height="200" 
+                                                 TextWrapping="Wrap" AcceptsReturn="True" 
+                                                 IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            
+            <!-- Shared Memory 탭 -->
+            <TabItem Header="Shared Memory IPC">
+                <ScrollViewer>
+                    <StackPanel Margin="20">
+                        <GroupBox Header="Shared Memory를 통한 IPC">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    
+                                    <StackPanel Grid.Column="0" Margin="10">
+                                        <Label Content="메시지:"/>
+                                        <TextBox x:Name="SharedMemoryMessage" Text="Hello from Process 1"/>
+                                        <Button Content="메시지 전송" Click="SharedMemorySend_Click"/>
+                                        <Button Content="메시지 수신" Click="SharedMemoryReceive_Click"/>
+                                        <Button Content="정수 쓰기" Click="SharedMemoryWriteInt_Click"/>
+                                        <Button Content="정수 읽기" Click="SharedMemoryReadInt_Click"/>
+                                        <Button Content="연결 테스트" Click="SharedMemoryTest_Click"/>
+                                    </StackPanel>
+                                    
+                                    <StackPanel Grid.Column="1" Margin="10">
+                                        <Label Content="Shared Memory 결과:"/>
+                                        <TextBox x:Name="SharedMemoryResult" Height="200" 
+                                                 TextWrapping="Wrap" AcceptsReturn="True" 
+                                                 IsReadOnly="True" VerticalScrollBarVisibility="Auto"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
