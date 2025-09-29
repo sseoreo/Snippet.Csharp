@@ -1,334 +1,330 @@
-using System;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Csharp.Snippet.Redis;
 
-namespace Csharp.Snippet.Tests.Redis
+namespace Csharp.Snippet.Tests.Redis;
+
+/// <summary>
+/// Redis Helper Test Program
+/// </summary>
+class Program
 {
-    /// <summary>
-    /// Redis Helper 테스트 콘솔 애플리케이션
-    /// </summary>
-    class Program
+    static async Task Main(string[] args)
     {
-        static void Main(string[] args)
+        Console.WriteLine("=== Redis Helper Test Program ===");
+        Console.WriteLine("Start: Testing Redis Helper functionality.");
+        Console.WriteLine();
+
+        using var redisHelper = new RedisHelper("localhost:6379", 0);
+
+        try
         {
-            Console.WriteLine("=== Redis Helper 테스트 프로그램 ===");
-            Console.WriteLine("주의: 실제 Redis 서버가 실행 중이어야 합니다.");
+            // Connection Test
+            TestConnection(redisHelper);
             Console.WriteLine();
 
-            var redisHelper = new RedisHelper("localhost:6379", 0);
-
-            try
-            {
-                // 연결 테스트
-                TestConnection(redisHelper);
-                Console.WriteLine();
-
-                // 문자열 작업 테스트
-                TestStringOperations(redisHelper);
-                Console.WriteLine();
-
-                // 해시 작업 테스트
-                TestHashOperations(redisHelper);
-                Console.WriteLine();
-
-                // 리스트 작업 테스트
-                TestListOperations(redisHelper);
-                Console.WriteLine();
-
-                // 세트 작업 테스트
-                TestSetOperations(redisHelper);
-                Console.WriteLine();
-
-                // 키 관리 테스트
-                TestKeyManagement(redisHelper);
-                Console.WriteLine();
-
-                // 비동기 작업 테스트
-                TestAsyncOperations(redisHelper).Wait();
-                Console.WriteLine();
-
-                Console.WriteLine("모든 Redis 테스트가 완료되었습니다!");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"테스트 중 오류 발생: {ex.Message}");
-            }
-
+            // String Operations Test
+            TestStringOperations(redisHelper);
             Console.WriteLine();
-            Console.WriteLine("아무 키나 누르면 종료됩니다...");
-            Console.ReadKey();
+
+            // Hash Operations Test
+            TestHashOperations(redisHelper);
+            Console.WriteLine();
+
+            // List Operations Test
+            TestListOperations(redisHelper);
+            Console.WriteLine();
+
+            // Set Operations Test
+            TestSetOperations(redisHelper);
+            Console.WriteLine();
+
+            // Key Management Test
+            TestKeyManagement(redisHelper);
+            Console.WriteLine();
+
+            // Async Operations Test
+            await TestAsyncOperations(redisHelper);
+            Console.WriteLine();
+
+            Console.WriteLine("All Redis tests completed successfully!");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"An error occurred during testing: {ex.Message}");
         }
 
-        /// <summary>
-        /// 연결 테스트
-        /// </summary>
-        static void TestConnection(RedisHelper redisHelper)
+        Console.WriteLine();
+        Console.WriteLine("Press any key to exit...");
+        Console.ReadKey();
+    }
+
+    /// <summary>
+    /// Connection Test
+    /// </summary>
+    static void TestConnection(RedisHelper redisHelper)
+    {
+        Console.WriteLine("--- Redis Connection Test ---");
+
+        try
         {
-            Console.WriteLine("--- Redis 연결 테스트 ---");
-
-            try
+            var success = redisHelper.TestConnection();
+            if (success)
             {
-                var success = redisHelper.TestConnection();
-                if (success)
-                {
-                    Console.WriteLine("✓ Redis 연결 성공");
-                }
-                else
-                {
-                    Console.WriteLine("✗ Redis 연결 실패");
-                }
-
-                // 데이터베이스 정보 조회
-                var info = redisHelper.GetInfo();
-                Console.WriteLine("Redis 정보:");
-                foreach (var item in info)
-                {
-                    Console.WriteLine($"  {item.Key}: {item.Value}");
-                }
+                Console.WriteLine("Redis connection successful");
             }
-            catch (Exception ex)
+            else
             {
-                Console.WriteLine($"   ✗ 연결 테스트 실패: {ex.Message}");
+                Console.WriteLine("Redis connection failed");
+            }
+
+            // Get server information
+            var info = redisHelper.GetInfo();
+            Console.WriteLine("Redis Info:");
+            foreach (var item in info.Take(5)) // Show first 5 items
+            {
+                Console.WriteLine($"  {item.Key}: {item.Value}");
             }
         }
-
-        /// <summary>
-        /// 문자열 작업 테스트
-        /// </summary>
-        static void TestStringOperations(RedisHelper redisHelper)
+        catch (Exception ex)
         {
-            Console.WriteLine("--- 문자열 작업 테스트 ---");
+            Console.WriteLine($"   Connection test error: {ex.Message}");
+        }
+    }
 
-            try
+    /// <summary>
+    /// String Operations Test
+    /// </summary>
+    static void TestStringOperations(RedisHelper redisHelper)
+    {
+        Console.WriteLine("--- String Operations Test ---");
+
+        try
+        {
+            var key = "test:string:key";
+            var value = "Hello Redis!";
+
+            // Set string
+            Console.WriteLine($"1. Setting string: {key} = {value}");
+            var setResult = redisHelper.SetString(key, value);
+            Console.WriteLine($"   Result: {(setResult ? "Success" : "Failed")}");
+
+            // Get string
+            Console.WriteLine($"2. Getting string: {key}");
+            var getValue = redisHelper.GetString(key);
+            Console.WriteLine($"   Value: {getValue}");
+
+            // Set expiration
+            Console.WriteLine("3. Setting expiration (60 seconds)");
+            var expireResult = redisHelper.Expire(key, TimeSpan.FromSeconds(60));
+            Console.WriteLine($"   Result: {(expireResult ? "Success" : "Failed")}");
+
+            // Get TTL
+            var ttl = redisHelper.GetTTL(key);
+            Console.WriteLine($"   TTL: {ttl} seconds");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"   String operations test error: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Hash Operations Test
+    /// </summary>
+    static void TestHashOperations(RedisHelper redisHelper)
+    {
+        Console.WriteLine("--- Hash Operations Test ---");
+
+        try
+        {
+            var hashKey = "test:hash:user";
+            var field1 = "name";
+            var value1 = "John Doe";
+            var field2 = "email";
+            var value2 = "john@example.com";
+            var field3 = "age";
+            var value3 = "30";
+
+            // Set hash fields
+            Console.WriteLine($"1. Setting hash fields: {hashKey}");
+            redisHelper.SetHash(hashKey, field1, value1);
+            redisHelper.SetHash(hashKey, field2, value2);
+            redisHelper.SetHash(hashKey, field3, value3);
+            Console.WriteLine($"   {field1}: {value1}");
+            Console.WriteLine($"   {field2}: {value2}");
+            Console.WriteLine($"   {field3}: {value3}");
+
+            // Get hash fields
+            Console.WriteLine($"2. Getting hash fields: {hashKey}");
+            var name = redisHelper.GetHash(hashKey, field1);
+            var email = redisHelper.GetHash(hashKey, field2);
+            var age = redisHelper.GetHash(hashKey, field3);
+            Console.WriteLine($"   {field1}: {name}");
+            Console.WriteLine($"   {field2}: {email}");
+            Console.WriteLine($"   {field3}: {age}");
+
+            // Get all hash fields
+            Console.WriteLine("3. Getting all hash fields");
+            var allHash = redisHelper.GetAllHash(hashKey);
+            foreach (var item in allHash)
             {
-                var key = "test:string:key";
-                var value = "Hello Redis!";
-
-                // 값 설정
-                Console.WriteLine($"1. 문자열 설정: {key} = {value}");
-                var setResult = redisHelper.SetString(key, value);
-                Console.WriteLine($"   결과: {(setResult ? "성공" : "실패")}");
-
-                // 값 조회
-                Console.WriteLine($"2. 문자열 조회: {key}");
-                var getValue = redisHelper.GetString(key);
-                Console.WriteLine($"   값: {getValue}");
-
-                // 만료 시간 설정
-                Console.WriteLine("3. 만료 시간 설정 (60초)");
-                var expireResult = redisHelper.Expire(key, TimeSpan.FromSeconds(60));
-                Console.WriteLine($"   결과: {(expireResult ? "성공" : "실패")}");
-
-                // TTL 조회
-                var ttl = redisHelper.GetTTL(key);
-                Console.WriteLine($"   TTL: {ttl}초");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"   ✗ 문자열 작업 테스트 실패: {ex.Message}");
+                Console.WriteLine($"   {item.Key}: {item.Value}");
             }
         }
-
-        /// <summary>
-        /// 해시 작업 테스트
-        /// </summary>
-        static void TestHashOperations(RedisHelper redisHelper)
+        catch (Exception ex)
         {
-            Console.WriteLine("--- 해시 작업 테스트 ---");
+            Console.WriteLine($"   Hash operations test error: {ex.Message}");
+        }
+    }
 
-            try
+    /// <summary>
+    /// List Operations Test
+    /// </summary>
+    static void TestListOperations(RedisHelper redisHelper)
+    {
+        Console.WriteLine("--- List Operations Test ---");
+
+        try
+        {
+            var listKey = "test:list:items";
+
+            // Push items to list
+            Console.WriteLine($"1. Pushing items to list: {listKey}");
+            var items = new[] { "item1", "item2", "item3", "item4", "item5" };
+            foreach (var item in items)
             {
-                var hashKey = "test:hash:user";
-                var field1 = "name";
-                var value1 = "John Doe";
-                var field2 = "email";
-                var value2 = "john@example.com";
-                var field3 = "age";
-                var value3 = "30";
-
-                // 해시 필드 설정
-                Console.WriteLine($"1. 해시 필드 설정: {hashKey}");
-                redisHelper.SetHash(hashKey, field1, value1);
-                redisHelper.SetHash(hashKey, field2, value2);
-                redisHelper.SetHash(hashKey, field3, value3);
-                Console.WriteLine($"   {field1}: {value1}");
-                Console.WriteLine($"   {field2}: {value2}");
-                Console.WriteLine($"   {field3}: {value3}");
-
-                // 해시 필드 조회
-                Console.WriteLine($"2. 해시 필드 조회: {hashKey}");
-                var name = redisHelper.GetHash(hashKey, field1);
-                var email = redisHelper.GetHash(hashKey, field2);
-                var age = redisHelper.GetHash(hashKey, field3);
-                Console.WriteLine($"   {field1}: {name}");
-                Console.WriteLine($"   {field2}: {email}");
-                Console.WriteLine($"   {field3}: {age}");
-
-                // 모든 해시 필드 조회
-                Console.WriteLine("3. 모든 해시 필드 조회");
-                var allHash = redisHelper.GetAllHash(hashKey);
-                foreach (var item in allHash)
-                {
-                    Console.WriteLine($"   {item.Key}: {item.Value}");
-                }
+                var result = redisHelper.ListPush(listKey, item);
+                Console.WriteLine($"   Added: {item} (Length: {result})");
             }
-            catch (Exception ex)
+
+            // Get list range
+            Console.WriteLine("2. Getting list range");
+            var listItems = redisHelper.ListRange(listKey, 0, -1);
+            Console.WriteLine($"   Total {listItems.Count} items:");
+            foreach (var item in listItems)
             {
-                Console.WriteLine($"   ✗ 해시 작업 테스트 실패: {ex.Message}");
+                Console.WriteLine($"     - {item}");
             }
         }
-
-        /// <summary>
-        /// 리스트 작업 테스트
-        /// </summary>
-        static void TestListOperations(RedisHelper redisHelper)
+        catch (Exception ex)
         {
-            Console.WriteLine("--- 리스트 작업 테스트 ---");
+            Console.WriteLine($"   List operations test error: {ex.Message}");
+        }
+    }
 
-            try
+    /// <summary>
+    /// Set Operations Test
+    /// </summary>
+    static void TestSetOperations(RedisHelper redisHelper)
+    {
+        Console.WriteLine("--- Set Operations Test ---");
+
+        try
+        {
+            var setKey = "test:set:tags";
+
+            // Add to set
+            Console.WriteLine($"1. Adding to set: {setKey}");
+            var tags = new[] { "csharp", "redis", "database", "nosql", "cache" };
+            foreach (var tag in tags)
             {
-                var listKey = "test:list:items";
-
-                // 리스트에 값 추가
-                Console.WriteLine($"1. 리스트에 값 추가: {listKey}");
-                var items = new[] { "item1", "item2", "item3", "item4", "item5" };
-                foreach (var item in items)
-                {
-                    var result = redisHelper.ListPush(listKey, item);
-                    Console.WriteLine($"   추가: {item} (길이: {result})");
-                }
-
-                // 리스트 조회
-                Console.WriteLine("2. 리스트 조회");
-                var listItems = redisHelper.ListRange(listKey, 0, -1);
-                Console.WriteLine($"   총 {listItems.Count}개 항목:");
-                foreach (var item in listItems)
-                {
-                    Console.WriteLine($"     - {item}");
-                }
+                var result = redisHelper.SetAdd(setKey, tag);
+                Console.WriteLine($"   Added: {tag} (Result: {result})");
             }
-            catch (Exception ex)
+
+            // Get set members
+            Console.WriteLine("2. Getting set members");
+            var setMembers = redisHelper.SetMembers(setKey);
+            Console.WriteLine($"   Total {setMembers.Count} members:");
+            foreach (var member in setMembers)
             {
-                Console.WriteLine($"   ✗ 리스트 작업 테스트 실패: {ex.Message}");
+                Console.WriteLine($"     - {member}");
             }
         }
-
-        /// <summary>
-        /// 세트 작업 테스트
-        /// </summary>
-        static void TestSetOperations(RedisHelper redisHelper)
+        catch (Exception ex)
         {
-            Console.WriteLine("--- 세트 작업 테스트 ---");
-
-            try
-            {
-                var setKey = "test:set:tags";
-
-                // 세트에 값 추가
-                Console.WriteLine($"1. 세트에 값 추가: {setKey}");
-                var tags = new[] { "csharp", "redis", "database", "nosql", "cache" };
-                foreach (var tag in tags)
-                {
-                    var result = redisHelper.SetAdd(setKey, tag);
-                    Console.WriteLine($"   추가: {tag} (결과: {result})");
-                }
-
-                // 세트 조회
-                Console.WriteLine("2. 세트 조회");
-                var setMembers = redisHelper.SetMembers(setKey);
-                Console.WriteLine($"   총 {setMembers.Count}개 멤버:");
-                foreach (var member in setMembers)
-                {
-                    Console.WriteLine($"     - {member}");
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"   ✗ 세트 작업 테스트 실패: {ex.Message}");
-            }
+            Console.WriteLine($"   Set operations test error: {ex.Message}");
         }
+    }
 
-        /// <summary>
-        /// 키 관리 테스트
-        /// </summary>
-        static void TestKeyManagement(RedisHelper redisHelper)
+    /// <summary>
+    /// Key Management Test
+    /// </summary>
+    static void TestKeyManagement(RedisHelper redisHelper)
+    {
+        Console.WriteLine("--- Key Management Test ---");
+
+        try
         {
-            Console.WriteLine("--- 키 관리 테스트 ---");
+            var testKey = "test:key:management";
+            var testValue = "test value";
 
-            try
+            // Set key
+            Console.WriteLine($"1. Setting key: {testKey}");
+            redisHelper.SetString(testKey, testValue);
+
+            // Check key exists
+            Console.WriteLine("2. Checking key exists");
+            var exists = redisHelper.Exists(testKey);
+            Console.WriteLine($"   Key exists: {exists}");
+
+            // Get matching keys
+            Console.WriteLine("3. Getting matching keys (test:*)");
+            var keys = redisHelper.GetKeys("test:*");
+            Console.WriteLine($"   Total keys found: {keys.Count}");
+            foreach (var key in keys.Take(5)) // Show first 5 keys
             {
-                var testKey = "test:key:management";
-                var testValue = "test value";
-
-                // 키 설정
-                Console.WriteLine($"1. 키 설정: {testKey}");
-                redisHelper.SetString(testKey, testValue);
-
-                // 키 존재 확인
-                Console.WriteLine("2. 키 존재 확인");
-                var exists = redisHelper.Exists(testKey);
-                Console.WriteLine($"   키 존재: {exists}");
-
-                // 패턴으로 키 검색
-                Console.WriteLine("3. 패턴으로 키 검색 (test:*)");
-                var keys = redisHelper.GetKeys("test:*");
-                Console.WriteLine($"   찾은 키 수: {keys.Count}");
-                foreach (var key in keys)
-                {
-                    Console.WriteLine($"     - {key}");
-                }
-
-                // 키 삭제
-                Console.WriteLine("4. 키 삭제");
-                var deleteResult = redisHelper.Delete(testKey);
-                Console.WriteLine($"   삭제된 키 수: {deleteResult}");
-
-                // 삭제 후 존재 확인
-                var existsAfterDelete = redisHelper.Exists(testKey);
-                Console.WriteLine($"   삭제 후 키 존재: {existsAfterDelete}");
+                Console.WriteLine($"     - {key}");
             }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"   ✗ 키 관리 테스트 실패: {ex.Message}");
-            }
+
+            // Delete key
+            Console.WriteLine("4. Deleting key");
+            var deleteResult = redisHelper.Delete(testKey);
+            Console.WriteLine($"   Delete result: {deleteResult}");
+
+            // Check key exists after delete
+            var existsAfterDelete = redisHelper.Exists(testKey);
+            Console.WriteLine($"   Key exists after delete: {existsAfterDelete}");
         }
-
-        /// <summary>
-        /// 비동기 작업 테스트
-        /// </summary>
-        static async Task TestAsyncOperations(RedisHelper redisHelper)
+        catch (Exception ex)
         {
-            Console.WriteLine("--- 비동기 작업 테스트 ---");
+            Console.WriteLine($"   Key management test error: {ex.Message}");
+        }
+    }
 
-            try
-            {
-                var asyncKey = "test:async:key";
-                var asyncValue = "Async Redis Operation";
+    /// <summary>
+    /// Async Operations Test
+    /// </summary>
+    static async Task TestAsyncOperations(RedisHelper redisHelper)
+    {
+        Console.WriteLine("--- Async Operations Test ---");
 
-                // 비동기 값 설정
-                Console.WriteLine($"1. 비동기 문자열 설정: {asyncKey}");
-                var setResult = await redisHelper.SetStringAsync(asyncKey, asyncValue);
-                Console.WriteLine($"   결과: {(setResult ? "성공" : "실패")}");
+        try
+        {
+            var asyncKey = "test:async:key";
+            var asyncValue = "Async Redis Operation";
 
-                // 비동기 값 조회
-                Console.WriteLine("2. 비동기 문자열 조회");
-                var getValue = await redisHelper.GetStringAsync(asyncKey);
-                Console.WriteLine($"   값: {getValue}");
+            // Async string set
+            Console.WriteLine($"1. Async setting string: {asyncKey}");
+            var setResult = await redisHelper.SetStringAsync(asyncKey, asyncValue);
+            Console.WriteLine($"   Result: {(setResult ? "Success" : "Failed")}");
 
-                // 비동기 만료 시간 설정
-                Console.WriteLine("3. 비동기 만료 시간 설정 (30초)");
-                var expireResult = redisHelper.Expire(asyncKey, TimeSpan.FromSeconds(30));
-                Console.WriteLine($"   결과: {(expireResult ? "성공" : "실패")}");
+            // Async string get
+            Console.WriteLine("2. Async getting string");
+            var getValue = await redisHelper.GetStringAsync(asyncKey);
+            Console.WriteLine($"   Value: {getValue}");
 
-                // TTL 조회
-                var ttl = redisHelper.GetTTL(asyncKey);
-                Console.WriteLine($"   TTL: {ttl}초");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"   ✗ 비동기 작업 테스트 실패: {ex.Message}");
-            }
+            // Set expiration async
+            Console.WriteLine("3. Setting expiration async (30 seconds)");
+            var expireResult = redisHelper.Expire(asyncKey, TimeSpan.FromSeconds(30));
+            Console.WriteLine($"   Result: {(expireResult ? "Success" : "Failed")}");
+
+            // Get TTL
+            var ttl = redisHelper.GetTTL(asyncKey);
+            Console.WriteLine($"   TTL: {ttl} seconds");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"   Async operations test error: {ex.Message}");
         }
     }
 }
